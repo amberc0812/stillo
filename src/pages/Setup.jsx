@@ -49,8 +49,43 @@ export default function Setup({ store }) {
 
       <div className="field">
         <label htmlFor="start">Start date</label>
-        <input id="start" className="input" type="date" value={start}
-          onChange={(e) => setStart(e.target.value)} />
+        <div style={{ position: 'relative' }}>
+          <input
+            id="start"
+            type="date"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '14px 48px 14px 16px',
+              fontSize: '15px',
+              fontFamily: 'DM Sans, sans-serif',
+              color: '#18231D',
+              background: 'rgba(237,232,222,0.55)',
+              border: '0.5px solid rgba(255,255,255,0.65)',
+              borderRadius: '12px',
+              outline: 'none',
+              appearance: 'none',
+              WebkitAppearance: 'none',
+              boxSizing: 'border-box',
+            }}
+          />
+          <svg
+            style={{
+              position: 'absolute',
+              right: '14px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              pointerEvents: 'none',
+              color: '#B8AB9C',
+            }}
+            width="18" height="18" viewBox="0 0 20 20" fill="none"
+          >
+            <rect x="3" y="4" width="14" height="13" rx="2" stroke="currentColor" strokeWidth="1.4"/>
+            <path d="M3 8h14" stroke="currentColor" strokeWidth="1.4"/>
+            <path d="M7 2v3M13 2v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+          </svg>
+        </div>
       </div>
 
       {preview ? (

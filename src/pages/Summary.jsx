@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProgressBar from '../components/ProgressBar.jsx'
 import {
@@ -14,8 +14,6 @@ const STATUS_LABEL = { active: 'Active', completed: 'Completed', over: 'Over bud
 
 function AllCircles({ circles }) {
   const [expanded, setExpanded] = useState(false)
-  const dragStartY = useRef(null)
-  const dragging = useRef(false)
 
   const totalBalance = circles.reduce((sum, c) => {
     const income  = c.entries.filter(e => e.type === 'income').reduce((s,e) => s+e.amount, 0)
@@ -38,25 +36,6 @@ function AllCircles({ circles }) {
     const income  = c.entries.filter(e => e.type === 'income').reduce((s,e) => s+e.amount, 0)
     const expense = c.entries.filter(e => e.type === 'expense').reduce((s,e) => s+e.amount, 0)
     return c.totalBudget + income - expense
-  }
-
-  // ── Unified pointer handlers (works for both mouse AND touch) ──
-  const onPointerDown = (e) => {
-    e.currentTarget.setPointerCapture(e.pointerId)
-    dragStartY.current = e.clientY
-    dragging.current = true
-  }
-
-  const onPointerUp = (e) => {
-    if (!dragging.current) return
-    dragging.current = false
-    const delta = dragStartY.current - e.clientY
-    if (delta > 20)  setExpanded(true)
-    if (delta < -20) setExpanded(false)
-  }
-
-  const onPointerCancel = () => {
-    dragging.current = false
   }
 
   return (
@@ -124,18 +103,16 @@ function AllCircles({ circles }) {
         </div>
       </div>
 
-      {/* Drag handle — always pinned to bottom, pointer events only */}
+      {/* Handle — always pinned to bottom; click toggles expand/collapse */}
       <div
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerCancel}
+        onClick={() => setExpanded(prev => !prev)}
         style={{
           padding: '10px 0 14px',
           display: 'flex',
           justifyContent: 'center',
-          cursor: 'ns-resize',
+          cursor: 'pointer',
           userSelect: 'none',
-          touchAction: 'none',   // prevents browser scroll interfering
+          WebkitTapHighlightColor: 'transparent',
         }}
       >
         <div style={{
