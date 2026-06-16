@@ -380,6 +380,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
 
+@keyframes pulseHint {
+  0%, 100% { opacity: 0.15; transform: translateY(-50%) translateX(0); }
+  50% { opacity: 0.4; transform: translateY(-50%) translateX(-3px); }
+}
+
 /* Space for fixed bottom nav */
 .page {
   padding-bottom: 100px;

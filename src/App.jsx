@@ -44,8 +44,8 @@ function useStore() {
     }))
   }, [])
 
-  const addEntry = useCallback((id, { type, amount }) => {
-    const entry = { id: uuid(), type, amount, date: todayKey(), timestamp: Date.now() }
+  const addEntry = useCallback((id, { type, amount, date }) => {
+    const entry = { id: uuid(), type, amount, date: date || todayKey(), timestamp: Date.now() }
     setData((prev) => ({
       ...prev,
       circles: prev.circles.map((c) =>

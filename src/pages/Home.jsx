@@ -1,129 +1,88 @@
-import { useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import ProgressBar from '../components/ProgressBar.jsx'
+import AddButton from '../components/AddButton.jsx'
+import DayDashboard from '../components/DayDashboard.jsx'
 import {
-  dailyBudget,
-  todaySpent,
-  todayRemaining,
-  progressPct,
-  isOverBudget,
-  currentDayNumber,
   greeting,
   formatLongDate,
-  formatTime,
-  isToday,
-  money,
+  circleLabel,
+  currentDayNumber,
+  totalExpenses,
+  circleBalance,
 } from '../utils/calc.js'
-
-function TrashIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3" />
-    </svg>
-  )
-}
 
 export default function Home({ store }) {
   const { activeCircle, addEntry, deleteEntry } = store
-  const [type, setType] = useState('expense')
-  const [amount, setAmount] = useState('')
-  const inputRef = useRef(null)
 
   if (!activeCircle) return <Navigate to="/setup" replace />
 
   const circle = activeCircle
-  const perDay = dailyBudget(circle)
-  const spent = todaySpent(circle)
-  const remaining = todayRemaining(circle)
-  const over = isOverBudget(circle)
-  const pct = progressPct(circle)
+  const remaining = circle.totalBudget - totalExpenses(circle)
+  const balance = circleBalance(circle)
+  const day = currentDayNumber(circle)
+  const timePct = Math.min((day / circle.days) * 100, 100)
 
-  const entries = circle.entries
-    .filter((e) => isToday(e.date))
-    .sort((a, b) => b.timestamp - a.timestamp)
-
-  const amountNum = parseFloat(amount)
-  const canAdd = !isNaN(amountNum) && amountNum > 0
-
-  function handleAdd() {
-    if (!canAdd) return
-    addEntry(circle.id, { type, amount: amountNum })
-    setAmount('')
-    inputRef.current?.focus()
-  }
+  const k = { fontSize: '13px', color: '#9A9080', fontFamily: 'DM Sans' }
+  const serif = { fontSize: '22px', fontFamily: 'DM Serif Display', color: '#18231D', marginTop: '2px' }
 
   return (
     <div className="page">
-      <header className="home-head">
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
         <div>
           <div className="date">{formatLongDate(new Date())}</div>
           <div className="greeting">{greeting()}</div>
         </div>
-        <Link to="/adjust" className="text-btn">Adjust</Link>
+        <div style={{ marginTop: '6px' }}><AddButton /></div>
       </header>
 
-      {/* Budget card */}
-      <section className="card">
-        <div className="label" style={{ marginBottom: 8 }}>Today</div>
-        <div className={`hero${over ? ' over' : ''}`}>{money(remaining)}</div>
-        <div className="subtext">left of {money(perDay)} today · Day {currentDayNumber(circle)} of {circle.days}</div>
-        <ProgressBar pct={pct} over={over} />
-        <div className="subtext" style={over ? { color: 'var(--danger)' } : undefined}>
-          {over
-            ? `Over budget by ${money(Math.abs(remaining))}`
-            : `${money(spent)} spent — ${Math.round(pct)}% used`}
+      {/* Circle-info card */}
+      <section style={{
+        background: 'rgba(237,232,222,0.55)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        border: '0.5px solid rgba(255,255,255,0.65)',
+        borderRadius: '16px',
+        padding: '20px',
+        marginBottom: '24px',
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: '16px', color: '#18231D', fontFamily: 'DM Sans', fontWeight: 500 }}>
+            {circleLabel(circle.startDate, circle.days)}
+          </span>
+          <Link to="/adjust" style={{
+            background: '#3C5A3A', color: '#F8F4ED', textDecoration: 'none',
+            fontFamily: 'DM Sans', fontSize: '13px', fontWeight: 500,
+            padding: '6px 14px', borderRadius: '999px',
+          }}>
+            Adjust
+          </Link>
+        </div>
+
+        <div style={{ ...k, margin: '10px 0 10px' }}>
+          left of ${remaining.toFixed(2)} this circle · Day {day} of {circle.days}
+        </div>
+
+        <div style={{ height: '6px', borderRadius: '999px', background: 'rgba(184,171,156,0.3)', overflow: 'hidden', marginBottom: '18px' }}>
+          <div style={{ height: '100%', width: `${timePct}%`, background: '#3C5A3A', borderRadius: '999px' }} />
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div>
+            <div style={k}>Budget</div>
+            <div style={serif}>${circle.totalBudget.toFixed(2)}</div>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <div style={k}>Balance</div>
+            <div style={{ ...serif, color: '#3C5A3A' }}>${balance.toFixed(2)}</div>
+          </div>
         </div>
       </section>
 
-      {/* Add entry card */}
-      <section className="card">
-        <div className="label">Add entry</div>
-        <div className="toggle">
-          <button className={type === 'expense' ? 'active' : ''} onClick={() => setType('expense')}>Expense</button>
-          <button className={type === 'income' ? 'active' : ''} onClick={() => setType('income')}>Income</button>
-        </div>
-        <div className="amount-row">
-          <div className="amount-field">
-            <span className="prefix">$</span>
-            <input
-              ref={inputRef}
-              type="number"
-              inputMode="decimal"
-              min="0"
-              step="0.01"
-              placeholder="0.00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') handleAdd() }}
-            />
-          </div>
-          <button className="btn btn-add" disabled={!canAdd} onClick={handleAdd}>Add</button>
-        </div>
-      </section>
-
-      {/* Today's log card */}
-      <section className="card">
-        <div className="label">Today's log</div>
-        {entries.length === 0 ? (
-          <div className="empty">Nothing logged yet</div>
-        ) : (
-          <div className="log-list">
-            {entries.map((e) => (
-              <div className="log-row" key={e.id}>
-                <span className="time">{formatTime(e.timestamp)}</span>
-                <span className="log-right">
-                  <span className={`amt${e.type === 'income' ? ' income' : ''}`}>
-                    {e.type === 'income' ? `+${money(e.amount)}` : money(e.amount)}
-                  </span>
-                  <button className="icon-btn" aria-label="Delete entry" onClick={() => deleteEntry(circle.id, e.id)}>
-                    <TrashIcon />
-                  </button>
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      {/* Swipeable day dashboard */}
+      <DayDashboard
+        circle={circle}
+        onAddEntry={(dateStr, type, amount) => addEntry(circle.id, { type, amount, date: dateStr })}
+        onDeleteEntry={(id) => deleteEntry(circle.id, id)}
+      />
     </div>
   )
 }

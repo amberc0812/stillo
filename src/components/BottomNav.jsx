@@ -13,16 +13,6 @@ const TABS = [
     ),
   },
   {
-    path: '/setup',
-    icon: (active) => (
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-        <circle cx="10" cy="10" r="7" stroke={active ? '#3C5A3A' : '#C4BAB0'} strokeWidth="1.4"/>
-        <path d="M10 7v6M7 10h6" stroke={active ? '#3C5A3A' : '#C4BAB0'}
-          strokeWidth="1.4" strokeLinecap="round"/>
-      </svg>
-    ),
-  },
-  {
     path: '/summary',
     icon: (active) => (
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -35,18 +25,14 @@ const TABS = [
 ]
 
 export default function BottomNav() {
-  const location  = useLocation()
-  const navigate  = useNavigate()
-  const itemRefs  = useRef([])
-  const navRef    = useRef(null)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const itemRefs = useRef([])
+  const navRef   = useRef(null)
   const [pill, setPill] = useState({ left: 0, width: 0 })
   const [ready, setReady] = useState(false)
 
-  const activeIndex = (() => {
-    if (location.pathname === '/summary') return 2
-    if (location.pathname === '/setup')   return 1
-    return 0
-  })()
+  const activeIndex = location.pathname === '/summary' ? 1 : 0
 
   useEffect(() => {
     const measure = () => {
@@ -65,68 +51,37 @@ export default function BottomNav() {
 
   return (
     <div style={{
-      position: 'fixed',
-      bottom: '24px',
-      left: '50%',
-      transform: 'translateX(-50%)',
-      width: 'calc(100% - 48px)',
-      maxWidth: '342px',
-      zIndex: 100,
+      position: 'fixed', bottom: '24px', left: '50%',
+      transform: 'translateX(-50%)', zIndex: 100,
     }}>
-      {/* Outer glass pill container */}
-      <div
-        ref={navRef}
-        style={{
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '6px',
-          height: '52px',
-          borderRadius: '999px',
-          background: 'rgba(240, 236, 228, 0.65)',
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
-          border: '0.5px solid rgba(255,255,255,0.75)',
-          boxShadow: '0 4px 20px rgba(24,35,29,0.10), inset 0 1px 0 rgba(255,255,255,0.55)',
-        }}
-      >
-        {/* Sliding active pill */}
+      <div ref={navRef} style={{
+        position: 'relative', display: 'flex', alignItems: 'center',
+        gap: '4px', padding: '6px', height: '46px',
+        borderRadius: '999px',
+        background: 'rgba(240,236,228,0.65)',
+        backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
+        border: '0.5px solid rgba(255,255,255,0.75)',
+        boxShadow: '0 4px 20px rgba(24,35,29,0.10), inset 0 1px 0 rgba(255,255,255,0.55)',
+      }}>
         {ready && (
           <div style={{
-            position: 'absolute',
-            top: '6px',
-            left: `${pill.left}px`,
-            width: `${pill.width}px`,
-            height: 'calc(100% - 12px)',
-            borderRadius: '999px',
-            background: 'rgba(255,255,255,0.88)',
+            position: 'absolute', top: '6px', left: `${pill.left}px`,
+            width: `${pill.width}px`, height: 'calc(100% - 12px)',
+            borderRadius: '999px', background: 'rgba(255,255,255,0.88)',
             boxShadow: '0 1px 6px rgba(24,35,29,0.10), inset 0 0.5px 0 rgba(255,255,255,1)',
-            transition: 'left 0.35s cubic-bezier(0.34,1.2,0.64,1), width 0.35s cubic-bezier(0.34,1.2,0.64,1)',
+            transition: 'left 0.32s cubic-bezier(0.34,1.2,0.64,1), width 0.32s cubic-bezier(0.34,1.2,0.64,1)',
             pointerEvents: 'none',
           }} />
         )}
-
-        {/* Tab items */}
         {TABS.map((tab, i) => (
-          <div
-            key={tab.path}
-            ref={el => itemRefs.current[i] = el}
+          <div key={tab.path} ref={el => itemRefs.current[i] = el}
             onClick={() => navigate(tab.path)}
             style={{
-              position: 'relative',
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '40px',
-              borderRadius: '999px',
-              cursor: 'pointer',
-              WebkitTapHighlightColor: 'transparent',
-              userSelect: 'none',
-              zIndex: 1,
-            }}
-          >
+              position: 'relative', width: '52px', height: '34px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              borderRadius: '999px', cursor: 'pointer',
+              WebkitTapHighlightColor: 'transparent', userSelect: 'none', zIndex: 1,
+            }}>
             {tab.icon(activeIndex === i)}
           </div>
         ))}
