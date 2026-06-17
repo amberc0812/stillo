@@ -28,8 +28,12 @@ export default function Home({ store }) {
     <div className="page">
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
         <div>
-          <div className="date">{formatLongDate(new Date())}</div>
-          <div className="greeting">{greeting()}</div>
+          <div style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 400, fontSize: '13px', color: '#B8AB9C' }}>
+            {formatLongDate(new Date())}
+          </div>
+          <div style={{ fontFamily: "'DM Serif Display', serif", fontWeight: 400, fontSize: '22px', color: '#18231D', marginTop: '2px' }}>
+            {greeting()}
+          </div>
         </div>
         <div style={{ marginTop: '6px' }}><AddButton /></div>
       </header>

@@ -381,8 +381,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
 
 @keyframes pulseHint {
-  0%, 100% { opacity: 0.15; transform: translateY(-50%) translateX(0); }
-  50% { opacity: 0.4; transform: translateY(-50%) translateX(-3px); }
+  0%, 100% { opacity: 0.15; transform: translateX(0); }
+  50% { opacity: 0.4; transform: translateX(-3px); }
 }
 
 /* Space for fixed bottom nav */

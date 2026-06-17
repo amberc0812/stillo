@@ -1,15 +1,26 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { todayKey, parseDateKey, toDateKey } from '../utils/calc.js'
 
 export default function DayDashboard({ circle, onAddEntry, onDeleteEntry }) {
   const scrollRef = useRef(null)
-  const [activeDay, setActiveDay] = useState(0) // 0 = today, 1 = yesterday, etc.
 
   // Local-date math (entries are stored with local YYYY-MM-DD keys)
   const today = parseDateKey(todayKey())
   const start = parseDateKey(circle.startDate)
   const daysSinceStart = Math.floor((today - start) / 86400000)
   const dayCount = Math.min(daysSinceStart + 1, circle.days)
+
+  // Cards are laid out oldest → today; today is the rightmost card.
+  // activeDay is the DOM index (0 = leftmost/oldest, dayCount-1 = today).
+  const [activeDay, setActiveDay] = useState(dayCount - 1)
+
+  // Start on the rightmost card (today) so it's the first thing shown.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    el.scrollLeft = el.scrollWidth
+    setActiveDay(dayCount - 1)
+  }, [dayCount])
 
   const dailyBudget = circle.totalBudget / circle.days
 
@@ -51,7 +62,8 @@ export default function DayDashboard({ circle, onAddEntry, onDeleteEntry }) {
           WebkitOverflowScrolling: 'touch',
         }}
       >
-      {Array.from({ length: dayCount }).map((_, offset) => {
+      {Array.from({ length: dayCount }).map((_, i) => {
+        const offset = dayCount - 1 - i // leftmost = oldest, rightmost = today
         const { date, dateStr, entries, spent, pct } = getDayData(offset)
         const isToday = offset === 0
         return (
@@ -71,8 +83,7 @@ export default function DayDashboard({ circle, onAddEntry, onDeleteEntry }) {
               <div style={{
                 position: 'absolute',
                 left: '8px',
-                top: '50%',
-                transform: 'translateY(-50%)',
+                bottom: '16px',
                 opacity: 0.35,
                 animation: 'pulseHint 2s ease-in-out infinite',
                 pointerEvents: 'none',
@@ -83,19 +94,16 @@ export default function DayDashboard({ circle, onAddEntry, onDeleteEntry }) {
                 </svg>
               </div>
             )}
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '11px', letterSpacing: '0.08em', color: '#B8AB9C', fontFamily: 'DM Sans' }}>
-                {offset === 1 ? 'YESTERDAY' : (offset > 1 ? dayLabel(offset, date) : '')}
-              </span>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
               <span style={{ fontSize: '11px', letterSpacing: '0.08em', color: isToday ? '#18231D' : '#B8AB9C', fontFamily: 'DM Sans', fontWeight: 500 }}>
-                {isToday ? 'TODAY' : ''}
+                {dayLabel(offset, date)}
               </span>
             </div>
 
-            <div style={{ fontSize: '40px', fontFamily: 'DM Serif Display', color: '#18231D', textAlign: isToday ? 'right' : 'left' }}>
+            <div style={{ fontSize: '40px', fontFamily: 'DM Serif Display', color: '#18231D', textAlign: 'right' }}>
               ${spent.toFixed(2)}
             </div>
-            <div style={{ fontSize: '13px', color: '#9A9080', fontFamily: 'DM Sans', textAlign: isToday ? 'right' : 'left', marginBottom: '12px' }}>
+            <div style={{ fontSize: '13px', color: '#9A9080', fontFamily: 'DM Sans', textAlign: 'right', marginBottom: '12px' }}>
               {pct.toFixed(0)}% used {isToday ? 'today' : ''}
             </div>
 
@@ -158,57 +166,36 @@ export default function DayDashboard({ circle, onAddEntry, onDeleteEntry }) {
 }
 
 function DayInput({ onAdd }) {
-  const [type, setType] = useState('expense')
   const [amount, setAmount] = useState('')
 
   const handleAdd = () => {
     const val = parseFloat(amount)
     if (!val || val <= 0) return
-    onAdd(type, val)
+    onAdd('expense', val)
     setAmount('')
   }
 
-  const pill = (t, label) => (
-    <button
-      onClick={() => setType(t)}
-      style={{
-        padding: '5px 12px', borderRadius: '999px', border: 'none',
-        fontFamily: 'DM Sans', fontSize: '12px', fontWeight: 500, cursor: 'pointer',
-        background: type === t ? '#3C5A3A' : 'rgba(255,255,255,0.45)',
-        color: type === t ? '#F8F4ED' : '#9A9080',
-      }}
-    >
-      {label}
-    </button>
-  )
-
   return (
-    <div>
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-        {pill('expense', 'Expense')}
-        {pill('income', 'Income')}
-      </div>
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <input
-          type="number"
-          value={amount}
-          onChange={e => setAmount(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') handleAdd() }}
-          placeholder="0.00"
-          style={{
-            flex: 1, padding: '12px 14px', fontSize: '15px', fontFamily: 'DM Sans',
-            background: 'rgba(255,255,255,0.45)', border: '0.5px solid rgba(255,255,255,0.6)',
-            borderRadius: '12px', outline: 'none', color: '#18231D', minWidth: 0,
-          }}
-        />
-        <button onClick={handleAdd} style={{
-          padding: '12px 20px', background: '#3C5A3A', color: '#F8F4ED',
-          border: 'none', borderRadius: '12px', fontFamily: 'DM Sans',
-          fontWeight: 500, fontSize: '14px', cursor: 'pointer',
-        }}>
-          Add
-        </button>
-      </div>
+    <div style={{ display: 'flex', gap: '8px' }}>
+      <input
+        type="number"
+        value={amount}
+        onChange={e => setAmount(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter') handleAdd() }}
+        placeholder="0.00"
+        style={{
+          flex: 1, padding: '12px 14px', fontSize: '15px', fontFamily: 'DM Sans',
+          background: 'rgba(255,255,255,0.45)', border: '0.5px solid rgba(255,255,255,0.6)',
+          borderRadius: '12px', outline: 'none', color: '#18231D', minWidth: 0,
+        }}
+      />
+      <button onClick={handleAdd} style={{
+        padding: '12px 20px', background: '#3C5A3A', color: '#F8F4ED',
+        border: 'none', borderRadius: '12px', fontFamily: 'DM Sans',
+        fontWeight: 500, fontSize: '14px', cursor: 'pointer',
+      }}>
+        Add
+      </button>
     </div>
   )
 }

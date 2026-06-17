@@ -41,7 +41,7 @@ export default function Summary({ store }) {
   return (
     <div className="page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 24px' }}>
-        <h1 style={{ fontFamily: 'DM Serif Display', fontSize: '28px', color: '#18231D', margin: 0 }}>
+        <h1 style={{ fontFamily: "'DM Serif Display', serif", fontWeight: 400, fontSize: '22px', color: '#18231D', margin: 0 }}>
           Summary
         </h1>
         <AddButton />
