@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import AddButton from '../components/AddButton.jsx'
+import SwipeableRow from '../components/SwipeableRow.jsx'
 
 function circleBalance(c) {
   const income  = c.entries.filter(e => e.type === 'income').reduce((s, e) => s + e.amount, 0)
@@ -23,14 +25,8 @@ function circleLabel(c) {
     : `${mo(start)} ${start.getDate()}–${mo(end)} ${end.getDate()}`
 }
 
-function isActive(c) {
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  const start = localDate(c.startDate)
-  const end = new Date(start); end.setDate(end.getDate() + c.days - 1)
-  return today >= start && today <= end
-}
-
 export default function Summary({ store }) {
+  const navigate = useNavigate()
   const [expandedId, setExpandedId] = useState(null)
   const [visibleCount, setVisibleCount] = useState(4)
 
@@ -75,56 +71,63 @@ export default function Summary({ store }) {
           const expanded = expandedId === c.id
           const bal = circleBalance(c)
           return (
-            <div
+            <SwipeableRow
               key={c.id}
-              onClick={() => setExpandedId(expanded ? null : c.id)}
-              style={{
-                background: 'rgba(237,232,222,0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: '0.5px solid rgba(255,255,255,0.65)',
-                borderRadius: '16px',
-                padding: '16px 20px',
-                cursor: 'pointer',
-                userSelect: 'none',
-              }}
+              onEdit={() => navigate(`/adjust?id=${c.id}`)}
+              onDelete={() => store.deleteCircle(c.id)}
+              onTap={() => setExpandedId(expanded ? null : c.id)}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '15px', color: '#18231D', fontFamily: 'DM Sans' }}>
-                  {circleLabel(c)}
-                </span>
-                <span style={{
-                  fontSize: '16px', fontFamily: 'DM Serif Display',
-                  color: bal >= 0 ? '#3C5A3A' : '#C4A69B',
-                }}>
-                  {bal < 0 ? '−' : ''}${Math.abs(bal).toFixed(2)}
-                </span>
-              </div>
+              <div
+                style={{
+                  background: 'rgb(237,232,222)',
+                  border: '0.5px solid rgba(255,255,255,0.65)',
+                  borderRadius: '16px',
+                  padding: '16px 20px',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '15px', color: '#18231D', fontFamily: 'DM Sans' }}>
+                    {circleLabel(c)}
+                  </span>
+                  <span style={{
+                    fontSize: '16px', fontFamily: 'DM Serif Display',
+                    color: bal >= 0 ? '#3C5A3A' : '#C4A69B',
+                  }}>
+                    {bal < 0 ? '−' : ''}${Math.abs(bal).toFixed(2)}
+                  </span>
+                </div>
 
-              <div style={{
-                maxHeight: expanded ? '60px' : '0px',
-                overflow: 'hidden',
-                transition: 'max-height 0.3s cubic-bezier(0.4,0,0.2,1)',
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '16px' }}>
-                  <div>
-                    <div style={{ fontSize: '13px', color: '#9A9080', fontFamily: 'DM Sans' }}>Budget</div>
-                    <div style={{ fontSize: '15px', color: '#18231D', fontFamily: 'DM Sans', marginTop: '2px' }}>
-                      ${c.totalBudget.toFixed(2)}
+                <div style={{
+                  maxHeight: expanded ? '60px' : '0px',
+                  overflow: 'hidden',
+                  transition: 'max-height 0.3s cubic-bezier(0.4,0,0.2,1)',
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '16px' }}>
+                    <div>
+                      <div style={{ fontSize: '13px', color: '#9A9080', fontFamily: 'DM Sans' }}>Budget</div>
+                      <div style={{ fontSize: '15px', color: '#18231D', fontFamily: 'DM Sans', marginTop: '2px' }}>
+                        ${c.totalBudget.toFixed(2)}
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '13px', color: '#9A9080', fontFamily: 'DM Sans' }}>Status</div>
-                    <div style={{
-                      fontSize: '15px', fontFamily: 'DM Sans', marginTop: '2px',
-                      color: isActive(c) ? '#DA8E36' : '#B8AB9C',
-                    }}>
-                      {isActive(c) ? 'Active' : 'Completed'}
+                    <div>
+                      <div style={{ fontSize: '13px', color: '#9A9080', fontFamily: 'DM Sans' }}>Status</div>
+                      <div
+                        onClick={(e) => { e.stopPropagation(); store.setActiveCircle(c.id) }}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        style={{
+                          fontSize: '15px', fontFamily: 'DM Sans', marginTop: '2px', cursor: 'pointer',
+                          color: c.active ? '#DA8E36' : '#B8AB9C',
+                        }}
+                      >
+                        {c.active ? 'Active' : 'Inactive'}
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </SwipeableRow>
           )
         })}
       </div>

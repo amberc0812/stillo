@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { addDays, formatShortDate, parseDateKey } from '../utils/calc.js'
 
 export default function Adjust({ store }) {
   const navigate = useNavigate()
-  const circle = store.activeCircle
+  const [params] = useSearchParams()
+  const editId = params.get('id')
+  // Edit the circle named in ?id=, otherwise the active one
+  const circle = (editId && store.circles.find((c) => c.id === editId)) || store.activeCircle
 
   const [budget, setBudget] = useState(circle ? String(circle.totalBudget) : '')
   const [days, setDays] = useState(circle ? String(circle.days) : '14')

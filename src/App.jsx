@@ -11,14 +11,23 @@ import Summary from './pages/Summary.jsx'
 
 // Single source of truth, persisted to localStorage.
 function useStore() {
-  const [data, setData] = useState(loadData)
+  const [data, setData] = useState(() => {
+    const d = loadData()
+    // Migration: ensure exactly one active circle for older data
+    if (d.circles.length && !d.circles.some((c) => c.active)) {
+      d.circles[d.circles.length - 1].active = true
+    }
+    return d
+  })
 
   useEffect(() => {
     saveData(data)
   }, [data])
 
   const circles = data.circles
-  const activeCircle = circles.length ? circles[circles.length - 1] : null
+  const activeCircle =
+    circles.find((c) => c.active) ||
+    (circles.length ? circles[circles.length - 1] : null)
 
   const createCircle = useCallback(({ totalBudget, days, startDate }) => {
     const circle = {
@@ -27,10 +36,33 @@ function useStore() {
       totalBudget,
       days,
       startDate,
+      active: true,
       entries: [],
     }
-    setData((prev) => ({ ...prev, circles: [...prev.circles, circle] }))
+    // New circle becomes the active one; all others deactivate.
+    setData((prev) => ({
+      ...prev,
+      circles: [...prev.circles.map((c) => ({ ...c, active: false })), circle],
+    }))
     return circle
+  }, [])
+
+  const setActiveCircle = useCallback((id) => {
+    setData((prev) => ({
+      ...prev,
+      circles: prev.circles.map((c) => ({ ...c, active: c.id === id })),
+    }))
+  }, [])
+
+  const deleteCircle = useCallback((id) => {
+    setData((prev) => {
+      const remaining = prev.circles.filter((c) => c.id !== id)
+      // Always keep exactly one active circle
+      if (remaining.length && !remaining.some((c) => c.active)) {
+        remaining[remaining.length - 1] = { ...remaining[remaining.length - 1], active: true }
+      }
+      return { ...prev, circles: remaining }
+    })
   }, [])
 
   const editCircle = useCallback((id, { totalBudget, days, startDate }) => {
@@ -63,7 +95,7 @@ function useStore() {
     }))
   }, [])
 
-  return { circles, activeCircle, createCircle, editCircle, addEntry, deleteEntry }
+  return { circles, activeCircle, createCircle, editCircle, addEntry, deleteEntry, setActiveCircle, deleteCircle }
 }
 
 export default function App() {
